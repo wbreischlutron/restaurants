@@ -54,17 +54,52 @@ restaurants/
 
 ### Installation
 
-1. **Clone the repository**
-   ```bash
-   cd restaurants
-   ```
+#### Option 1: Automated Setup (Recommended)
 
-2. **Install dependencies**
+**For macOS/Linux:**
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+**For Windows:**
+```bash
+setup.bat
+```
+
+Then:
+```bash
+cd backend
+npm run db:init
+npm run db:seed
+cd ..
+npm run dev:manual
+```
+
+#### Option 2: Manual Setup
+
+1. **Install dependencies in each workspace**
    ```bash
+   # Install root dependencies
    npm install
+
+   # Install backend dependencies
+   cd backend
+   npm install
+   cd ..
+
+   # Install frontend dependencies
+   cd frontend
+   npm install
+   cd ..
    ```
 
-3. **Configure your office location** (optional)
+2. **Configure your office location** (optional)
+
+   Copy and edit the backend .env file:
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
 
    Edit `backend/.env` to set your office coordinates:
    ```env
@@ -74,7 +109,7 @@ restaurants/
    OFFICE_LNG=-122.4194  # Your office longitude
    ```
 
-4. **Initialize and seed the database**
+3. **Initialize and seed the database**
    ```bash
    cd backend
    npm run db:init
@@ -82,8 +117,26 @@ restaurants/
    cd ..
    ```
 
-5. **Start the development servers**
+4. **Start the development servers**
+
+   **Option A - Using workspaces (might have issues on some systems):**
    ```bash
+   npm run dev
+   ```
+
+   **Option B - Manual (more reliable):**
+   ```bash
+   npm run dev:manual
+   ```
+
+   Or run each server in a separate terminal:
+   ```bash
+   # Terminal 1 - Backend
+   cd backend
+   npm run dev
+
+   # Terminal 2 - Frontend
+   cd frontend
    npm run dev
    ```
 
@@ -91,7 +144,7 @@ restaurants/
    - Backend API on http://localhost:3001
    - Frontend app on http://localhost:3000
 
-6. **Open your browser**
+5. **Open your browser**
 
    Navigate to http://localhost:3000 to view the app!
 
@@ -228,6 +281,49 @@ CREATE TABLE restaurants (
 
 ## Troubleshooting
 
+### "Cannot find package 'vite'" or workspace errors
+
+If you encounter errors about missing packages when using `npm install` or `npm run dev`, try:
+
+**Solution 1 - Use manual setup:**
+```bash
+# Install in each directory separately
+cd backend
+npm install
+cd ../frontend
+npm install
+cd ..
+
+# Run with manual command
+npm run dev:manual
+```
+
+**Solution 2 - Clean reinstall:**
+```bash
+# Remove all node_modules
+rm -rf node_modules backend/node_modules frontend/node_modules package-lock.json
+
+# Use the setup script
+./setup.sh  # or setup.bat on Windows
+
+# Then initialize database and run
+cd backend && npm run db:init && npm run db:seed && cd ..
+npm run dev:manual
+```
+
+**Solution 3 - Run servers separately:**
+```bash
+# Terminal 1
+cd backend
+npm install
+npm run dev
+
+# Terminal 2
+cd frontend
+npm install
+npm run dev
+```
+
 ### Map not displaying
 
 - Check browser console for errors
@@ -245,6 +341,22 @@ CREATE TABLE restaurants (
 - Check that the backend server is running
 - Verify the proxy configuration in `frontend/vite.config.ts`
 - Check backend logs for error messages
+
+### better-sqlite3 installation issues (macOS/Linux)
+
+If you encounter errors installing better-sqlite3:
+```bash
+# Make sure you have build tools
+# macOS:
+xcode-select --install
+
+# Linux:
+sudo apt-get install build-essential python3
+
+# Then rebuild
+cd backend
+npm rebuild better-sqlite3
+```
 
 ## Future Enhancements
 
